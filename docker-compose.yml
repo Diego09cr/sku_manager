@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+
+  # ── API (Python + FastAPI) ─────────────────────────────────────────────────
+  backend:
+    build: ./backend
+    container_name: sku_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # persiste o banco SQLite entre reinicializações
+      - sku_data:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+
+  # ── Frontend (React + Vite → Nginx) ───────────────────────────────────────
+  frontend:
+    build: ./frontend
+    container_name: sku_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  sku_data:
